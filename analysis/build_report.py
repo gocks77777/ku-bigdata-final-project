@@ -11,7 +11,7 @@ kept = int(re.search(r"kept ([\d,]+)", prep).group(1).replace(",", ""))
 dropped = int(re.search(r"dropped ([\d,]+)", prep).group(1).replace(",", ""))
 size_mb = int(re.search(r"input bytes (\d+)", prep).group(1)) / 1e6
 tasks = sum(1 for _ in (B / "data" / "raw").glob("*/*.csv"))
-GITHUB = os.environ.get("GITHUB_URL", "(GitHub link)")
+GITHUB = os.environ.get("GITHUB_URL", "https://github.com/gocks77777/ku-bigdata-final-project")
 sc = S["scale"][-1] if S["scale"] else None
 
 def img(name, cap, w=100):
