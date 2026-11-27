@@ -1,0 +1,17 @@
+packageJobJar: [/var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/hadoop-unjar14789994918611872004/] [] /var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/streamjob16286789669163423862.jar tmpDir=null
+job1 rc=0 time=11s reducers=2 maps_req=2
+packageJobJar: [/var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/hadoop-unjar3821694620608493308/] [] /var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/streamjob8568136712253562203.jar tmpDir=null
+job2 rc=0 time=15s reducers=2 maps_req=2
+packageJobJar: [/var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/hadoop-unjar18431033665066616141/] [] /var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/streamjob17919828767509261745.jar tmpDir=null
+job3 rc=0 time=14s reducers=2 maps_req=2
+packageJobJar: [/var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/hadoop-unjar17742441177520704898/] [] /var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/streamjob9379181653884526529.jar tmpDir=null
+job1 rc=0 time=14s reducers=2 maps_req=1 maps=3
+packageJobJar: [/var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/hadoop-unjar12639778498814136323/] [] /var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/streamjob8290188959668359874.jar tmpDir=null
+job1 rc=0 time=15s reducers=2 maps_req=2 maps=3
+packageJobJar: [/var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/hadoop-unjar16246665092603894833/] [] /var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/streamjob17604775277131142129.jar tmpDir=null
+job1 rc=0 time=16s reducers=2 maps_req=4 maps=4
+packageJobJar: [/var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/hadoop-unjar10471985589450799773/] [] /var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/streamjob11510632702096658588.jar tmpDir=null
+job1 rc=0 time=17s reducers=2 maps_req=8 maps=8
+packageJobJar: [/var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/hadoop-unjar15021463939556845633/] [] /var/folders/7y/xdzljb6n30n6rsty3b1dvzb40000gn/T/streamjob5319076514900369736.jar tmpDir=null
+job1 rc=0 time=21s reducers=2 maps_req=16 maps=16
+plain python: 1.9s, 1800 keys

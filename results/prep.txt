@@ -1,0 +1,6 @@
+kept 4,640,965 dropped 149,329
+input bytes 296775105
+hdfs put 1s
+ Total size:	296775105 B
+ Total blocks (validated):	3 (avg. block size 98925035 B)
+ Total size:	0 B

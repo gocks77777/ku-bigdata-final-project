@@ -1,0 +1,3 @@
+scale=1 rows=4640965 maps=3 hadoop=11 hadoop_imc=15 python=2.0 mapout=4640965 mapout_imc=1802
+scale=4 rows=18563860 maps=12 hadoop=19 hadoop_imc=19 python=7.6 mapout=18563860 mapout_imc=7208
+scale=16 rows=74255440 maps=48 hadoop=52 hadoop_imc=44 python=30.7 mapout=74255440 mapout_imc=28832

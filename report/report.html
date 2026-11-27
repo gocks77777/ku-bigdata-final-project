@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@page{size:A4;margin:16mm 17mm}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:10.5pt;line-height:1.5;color:#111;margin:0}
+h1{font-size:17pt;margin:0 0 4px;line-height:1.25} .meta{color:#555;font-size:10pt;margin-bottom:14px}
+h2{font-size:12.5pt;margin:16px 0 6px;border-bottom:1px solid #ddd;padding-bottom:2px}
+h3{font-size:11pt;margin:10px 0 4px}
+p{margin:0 0 7px} ul{margin:0 0 7px;padding-left:20px} li{margin:2px 0}
+table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:4px 0 8px} th,td{border-bottom:1px solid #e3e3e3;padding:4px 6px;text-align:left;vertical-align:top} th{background:#f4eef2} td:first-child{white-space:nowrap} h2,h3{break-after:avoid}
+figure{margin:6px 0 10px;text-align:center;break-inside:avoid} figcaption{font-size:9pt;color:#555}
+code{font-size:9pt;background:#f5f5f5;padding:0 3px}
+</style></head><body>
+<h1>Analyzing Nationwide Apartment Sale Prices in Korea with Hadoop MapReduce</h1>
+<div class="meta">Final Project Report · DCCS 410 · Student: 정해찬 Haechan Jeong (2023270679) · Code: (GitHub link)</div>
+
+<h2>1. Project objectives</h2>
+<p>I wanted to see how apartment prices in Korea changed over time and by region, using real transaction records instead of news headlines. The data is the apartment sale records that the Ministry of Land, Infrastructure and Transport (MOLIT) opens on data.go.kr. Every reported sale has the district, date, price, floor area and building year. My goals were:</p>
+<ul><li>Find how the average price per m² changed by region and month (Job 1).</li>
+<li>Compare the number of sales by region and month, and find when the market was active or quiet (Job 2).</li>
+<li>Find which districts rose or fell the most between 2016 and 2025 (Job 3).</li>
+<li>Compare a plain Python script and MapReduce, and explain the result with what we learned about overhead and Amdahl's law.</li></ul>
+
+<h2>2. Project summary</h2>
+<h3>2.1 Data collection</h3>
+<p>The Open API returns one district and one month per request, as XML with up to 1,000 rows per page. I wrote a Python collector (<code>collect/collect.py</code>) that loops over 252 district codes × 120 months = <b>30,240 requests</b>. The developer key allows only 10,000 calls per day, so the collector uses the basic API and the detail API at the same time (each has its own limit), runs 4 threads, saves each request as its own CSV file, and simply skips files that already exist. This made it possible to stop when the limit was reached and resume the next morning.</p>
+<p>Some district codes changed during the period (Gangwon and Jeonbuk became special self-governing provinces, Bucheon's districts were split again). I tested old and new codes and found that the API returns the full history under the new codes, so I used only the 252 current codes (218 of them had apartment sales) to avoid double counting.</p>
+<h3>2.2 Cleaning and HDFS</h3>
+<p><code>mr/prep.py</code> merges all files into one tab-separated file (district, province, name, month, price, area, price per m², building year). I removed 149,329 records that were cancelled after the contract or had a broken price or area, leaving <b>4,640,965 transactions (297 MB)</b>. The file was uploaded to HDFS on a single-node Hadoop 3.5 cluster (NameNode, DataNode, ResourceManager, NodeManager) that I set up on my laptop.</p>
+<h3>2.3 MapReduce jobs (Hadoop Streaming, Python)</h3>
+<table><tr><th>Job</th><th>Map output key → value</th><th>Reduce</th></tr>
+<tr><td>Job 1</td><td>(province, month) → price per m², 1</td><td>sum / count = average (same script used as combiner)</td></tr>
+<tr><td>Job 2</td><td>(district, month) → 1</td><td>number of sales (with combiner)</td></tr>
+<tr><td>Job 3</td><td>district → (year, price per m²), only first and last year</td><td>average for each year, % change; districts with fewer than 30 sales in a year are skipped</td></tr></table>
+
+<h3>2.4 Results</h3>
+<figure><img src="file:///Users/haechan/ku-bigdata/final/results/fig/f1_price_trend.png" style="width:100%"><figcaption>Figure 1. Average price per m² by month (Job 1)</figcaption></figure>
+<p>Nationwide, the average price per m² went from 3.84 to 7.13 million KRW (+86%) between 2016 and 2025. Seoul went from 6.75 to 16.41 million KRW (+143%) and its highest month was Feb 2025 (18.4 million KRW/m²). The other regions moved much less, so the gap between Seoul and the rest grew.</p>
+<figure><img src="file:///Users/haechan/ku-bigdata/final/results/fig/f2_volume.png" style="width:100%"><figcaption>Figure 2. Monthly number of sales (Job 2)</figcaption></figure>
+<p>The number of sales moved much more than prices. The busiest month was Jun 2020 with 96,062 sales and the quietest was Dec 2022 with only 13,084. Sales dropped sharply in 2022 when interest rates went up, even though prices in Seoul did not fall nearly as much.</p>
+<figure><img src="file:///Users/haechan/ku-bigdata/final/results/fig/f3_top10.png" style="width:100%"><figcaption>Figure 3. Districts with the biggest and smallest change (Job 3)</figcaption></figure>
+<p>Largest rises:</p><ul><li>경기도 성남시 수정구 (+194%)</li><li>서울특별시 성동구 (+187%)</li><li>서울특별시 마포구 (+165%)</li><li>서울특별시 서초구 (+164%)</li><li>서울특별시 양천구 (+162%)</li></ul><p>Smallest changes:</p><ul><li>경상남도 거제시 (-26%)</li><li>경상남도 고성군 (-8%)</li><li>강원특별자치도 태백시 (-6%)</li><li>경상남도 함안군 (-3%)</li><li>경상북도 봉화군 (-2%)</li></ul>
+
+<h3>2.5 Speed: plain Python vs MapReduce</h3>
+<figure><img src="file:///Users/haechan/ku-bigdata/final/results/fig/f4_speed.png" style="width:70%"><figcaption>Figure 4. Job 1 time vs number of mappers</figcaption></figure>
+<p>On 4.6 million rows, a plain Python script that does the same work as Job 1 took 1.9 s, while every Hadoop job took 14–21 s. Most of the Hadoop time is fixed cost: starting the job, starting a JVM for each task, and the shuffle. Adding mappers did not help either: my NodeManager can run about 8 containers at once, so more mappers just add more start-up cost. This is Amdahl's law in practice: the serial part (start-up and scheduling) limits the speedup no matter how many mappers I add.</p>
+<figure><img src="file:///Users/haechan/ku-bigdata/final/results/fig/f5_scale.png" style="width:70%"><figcaption>Figure 5. Time vs data size (data copied 1×, 4×, 16×)</figcaption></figure>
+<table><tr><th>Copies</th><th>Rows</th><th>Python (s)</th><th>Hadoop basic (s)</th><th>Hadoop + in-mapper combining (s)</th><th>Map output records</th></tr><tr><td>1×</td><td>4.6M</td><td>2.0</td><td>11</td><td>15</td><td>4,640,965 → 1,802</td></tr><tr><td>4×</td><td>18.6M</td><td>7.6</td><td>19</td><td>19</td><td>18,563,860 → 7,208</td></tr><tr><td>16×</td><td>74.3M</td><td>30.7</td><td>52</td><td>44</td><td>74,255,440 → 28,832</td></tr></table>
+<p>To see what happens with more data, I copied the input file up to 16 times (74 million rows). The basic Job 1 sends one record per transaction into the shuffle, so I rewrote the mapper to add up sums and counts inside the mapper and emit them once at the end (in-mapper combining). Map output went from 74,255,440 to 28,832 records and the job time went from 52 s to 44 s. On the original 1× data, in-mapper combining was even a little slower (15 s vs 11 s), because the shuffle was already small and the extra work did not pay off. Plain Python (31 s) was still faster on one laptop, because the data still fits on one machine. The advantage of MapReduce would appear when the data is spread over many machines.</p>
+
+<h2>3. Challenges</h2>
+<ul><li><b>Daily API limit.</b> 10,000 calls per day was not enough for 30,240 requests. I used two APIs with separate limits and made the collector resumable.</li>
+<li><b>Changed district codes.</b> Solved by testing old and new codes against the API and using only current codes.</li>
+<li><b>Cancelled deals.</b> Removed using the cancel flag.</li>
+<li><b>Number of mappers.</b> Setting the split size did not change the number of mappers, because Hadoop Streaming uses the old MapReduce API. Setting <code>mapreduce.job.maps</code> worked.</li>
+<li><b>Python 3.15 crash.</b> pandas crashed with a segmentation fault on Python 3.15, so I made the environment again with Python 3.14.</li></ul>
+
+<h2>4. Project timeline (actual)</h2>
+<table><tr><th>Date</th><th>Planned</th><th>What actually happened</th></tr>
+<tr><td>Oct 21</td><td>Proposal</td><td>Submitted</td></tr>
+<tr><td>Oct 27 – Nov 16</td><td>API key, collect all data, upload to HDFS</td><td>Delayed because of other coursework</td></tr>
+<tr><td>Nov 26</td><td>—</td><td>Got the API key, wrote the collector, set up Hadoop 3.5 (HDFS + YARN), wrote Jobs 1–3, collected about 20,000 requests</td></tr>
+<tr><td>Nov 27</td><td>—</td><td>Finished collection (30,240 requests), ran all jobs and speed tests</td></tr>
+<tr><td>Dec 1 – 7</td><td>Charts and presentation</td><td>Charts and slides</td></tr>
+<tr><td>Dec 8</td><td>Presentation</td><td>5-minute presentation in class</td></tr>
+<tr><td>Dec 9 – 15</td><td>Report and GitHub</td><td>This report and the GitHub repository</td></tr></table>
+
+<h2>5. Source files</h2>
+<p>All source code and result files are on GitHub: (GitHub link). <code>collect/</code> collector, <code>mr/</code> MapReduce mappers/reducers and run scripts, <code>hadoop-conf/</code> cluster settings, <code>analysis/</code> charts, <code>results/</code> job outputs and timing logs. The raw data is not uploaded because of its size; it can be collected again with an API key.</p>
+</body></html>

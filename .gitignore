@@ -1,0 +1,14 @@
+.servicekey
+.venv/
+data/
+hdfs/
+hadoop-conf/*
+!hadoop-conf/core-site.xml
+!hadoop-conf/hdfs-site.xml
+!hadoop-conf/mapred-site.xml
+!hadoop-conf/yarn-site.xml
+*.log
+results_test.log
+__pycache__/
+presentation/*.png
+report/*.png

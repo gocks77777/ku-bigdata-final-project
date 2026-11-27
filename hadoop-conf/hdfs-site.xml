@@ -1,0 +1,5 @@
+<configuration>
+ <property><name>dfs.replication</name><value>1</value></property>
+ <property><name>dfs.namenode.name.dir</name><value>/Users/haechan/ku-bigdata/final/hdfs/name</value></property>
+ <property><name>dfs.datanode.data.dir</name><value>/Users/haechan/ku-bigdata/final/hdfs/data</value></property>
+</configuration>
